@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BreaScan AI — Breast Cancer Detection & Patient Care Portal</title>
+  <style>
+    :root {
+      --bg-a: #f4f9fb;
+      --bg-b: #eef5fc;
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-solid: #ffffff;
+      --surface-soft: #f6fafc;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(13, 148, 136, 0.22);
+      --text-main: #0f172a;
+      --text-muted: #52637a;
+      --text-soft: #7c8da5;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --sky: #0284c7;
+      --indigo: #3b4cca;
+      --rose: #e11d48;
+      --emerald: #059669;
+      --amber: #d97706;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 32px -10px rgba(15, 23, 42, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-display: 'Segoe UI Variable Display', 'SF Pro Display', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Segoe UI Variable Text', 'SF Pro Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Cascadia Code', 'JetBrains Mono', 'Consolas', ui-monospace, monospace;
+    }
+
+    body.dark-mode {
+      --bg-a: #09101d;
+      --bg-b: #0e192c;
+      --surface: rgba(17, 27, 46, 0.92);
+      --surface-solid: #111b2e;
+      --surface-soft: rgba(26, 39, 64, 0.72);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(45, 212, 191, 0.30);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 14px 36px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background:
+        radial-gradient(900px 460px at 8% -5%, rgba(13, 148, 136, 0.10), transparent 65%),
+        radial-gradient(820px 440px at 94% 2%, rgba(2, 132, 199, 0.10), transparent 65%),
+        linear-gradient(155deg, var(--bg-a), var(--bg-b));
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .icon { width: 17px; height: 17px; display: inline-block; vertical-align: middle; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-sm { width: 14px; height: 14px; }
+    .icon-lg { width: 21px; height: 21px; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1240px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 18px -6px rgba(13, 148, 136, 0.55);
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 18px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15;
+    }
+    .brand-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.01em;
+      background: rgba(13, 148, 136, 0.10); color: var(--teal-dark);
+      border: 1px solid rgba(13, 148, 136, 0.24);
+    }
+    body.dark-mode .live-pill { color: #5eead4; background: rgba(45, 212, 191, 0.14); }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
+
+    .nav-bar {
+      display: flex; align-items: center; gap: 4px; padding: 4px;
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px;
+      overflow-x: auto; max-width: 100%;
+    }
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 14px; border: none; background: transparent;
+      color: var(--text-muted); font-family: var(--font-sans);
+      font-size: 13px; font-weight: 600; border-radius: 10px;
+      cursor: pointer; white-space: nowrap; transition: all 0.18s ease;
+    }
+    .nav-btn:hover { color: var(--text-main); background: rgba(13, 148, 136, 0.08); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+      color: #fff; box-shadow: 0 6px 14px -6px rgba(2, 132, 199, 0.65);
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .action-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-solid);
+      color: var(--text-main); font-family: var(--font-sans);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .action-btn:hover { border-color: var(--teal); color: var(--teal); transform: translateY(-1px); }
+    .saved-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: var(--teal); color: #fff;
+    }
+
+    /* Main Container */
+    .container { max-width: 1240px; margin: 0 auto; padding: 26px 24px 56px; display: flex; flex-direction: column; gap: 22px; }
+
+    /* Hero */
+    .hero {
+      position: relative; overflow: hidden; border-radius: 22px; padding: 30px 32px; color: #fff;
+      background: linear-gradient(125deg, #0f766e 0%, #0284c7 58%, #3730a3 100%);
+      box-shadow: 0 20px 42px -18px rgba(2, 132, 199, 0.50);
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: 24px; align-items: center;
+    }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding: 24px 20px; } }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22);
+      margin-bottom: 12px;
+    }
+    .hero h2 {
+      font-family: var(--font-display);
+      font-size: clamp(23px, 2.7vw, 32px); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.16; margin-bottom: 10px;
+    }
+    .hero p { font-size: 14px; color: rgba(240, 249, 255, 0.90); max-width: 560px; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 560px) { .hero-stats { grid-template-columns: 1fr; } }
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.20);
+      border-radius: 14px; padding: 14px 15px; backdrop-filter: blur(8px);
+    }
+    .hero-stat-label { font-size: 11px; color: rgba(224, 242, 254, 0.88); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .hero-stat-val { font-family: var(--font-display); font-size: 22px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .hero-stat-sub { font-size: 11px; color: rgba(224, 242, 254, 0.80); margin-top: 2px; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+    .card-title {
+      font-family: var(--font-display); font-size: 17px; font-weight: 750;
+      letter-spacing: -0.02em; display: flex; align-items: center; gap: 9px;
+    }
+    .card-sub { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; }
+    @media (max-width: 1020px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: repeat(2, 1fr); } .grid-2, .grid-split { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .grid-4, .grid-3 { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; }
+    .kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .kpi-val { font-family: var(--font-display); font-size: 27px; font-weight: 800; letter-spacing: -0.03em; }
+    .kpi-note { font-size: 12px; color: var(--text-muted); }
+    .kpi-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; }
+    .bg-teal { background: linear-gradient(135deg, #0d9488, #14b8a6); }
+    .bg-sky { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+    .bg-rose { background: linear-gradient(135deg, #e11d48, #fb7185); }
+    .bg-indigo { background: linear-gradient(135deg, #4f46e5, #818cf8); }
+
+    /* Badges & Pills */
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .badge-teal { background: rgba(13, 148, 136, 0.12); color: #0f766e; }
+    .badge-sky { background: rgba(2, 132, 199, 0.12); color: #0369a1; }
+    .badge-rose { background: rgba(225, 29, 72, 0.12); color: #be123c; }
+    .badge-indigo { background: rgba(79, 70, 229, 0.12); color: #4338ca; }
+    .badge-amber { background: rgba(217, 119, 6, 0.12); color: #b45309; }
+    body.dark-mode .badge-teal { color: #5eead4; }
+    body.dark-mode .badge-sky { color: #7dd3fc; }
+    body.dark-mode .badge-rose { color: #fda4af; }
+    body.dark-mode .badge-indigo { color: #a5b4fc; }
+
+    /* Form Controls & Filters */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
+    input[type="text"], select {
+      padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface-solid); color: var(--text-main);
+      font-family: var(--font-sans); font-size: 13.5px; outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14); }
+    .chip {
+      padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-solid); color: var(--text-muted);
+      font-family: var(--font-sans); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .chip:hover { border-color: var(--teal); color: var(--teal); }
+    .chip.active { background: linear-gradient(135deg, #0d9488, #0284c7); color: #fff; border-color: transparent; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+      color: #fff; font-family: var(--font-sans); font-size: 13.5px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 8px 20px -8px rgba(2, 132, 199, 0.65);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 24px -8px rgba(2, 132, 199, 0.75); }
+    .btn-soft {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text-main);
+      font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: all 0.16s ease;
+    }
+    .btn-soft:hover { border-color: var(--teal); color: var(--teal); }
+    .btn-soft.saved { background: rgba(13, 148, 136, 0.14); border-color: var(--teal); color: var(--teal-dark); }
+
+    /* Item Cards */
+    .item-card {
+      background: var(--surface-solid); border: 1px solid var(--border);
+      border-radius: 15px; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .item-card:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+    .item-title { font-family: var(--font-display); font-size: 15px; font-weight: 750; letter-spacing: -0.015em; }
+    .item-meta { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+    .item-meta strong { color: var(--text-main); font-weight: 600; }
+    .item-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--border); }
+
+    /* Status Banner inside grids */
+    .status-strip {
+      grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-radius: 12px;
+      font-size: 12.5px; color: var(--teal-dark);
+      background: rgba(13, 148, 136, 0.08); border: 1px solid rgba(13, 148, 136, 0.20);
+    }
+    body.dark-mode .status-strip { color: #5eead4; }
+
+    /* Confusion Matrix */
+    .cm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .cm-box { border-radius: 14px; padding: 16px; text-align: center; border: 1px solid var(--border); }
+    .cm-val { font-family: var(--font-display); font-size: 28px; font-weight: 800; margin-top: 4px; }
+    .cm-tn { background: rgba(16, 185, 129, 0.10); border-color: rgba(16, 185, 129, 0.28); }
+    .cm-tp { background: rgba(2, 132, 199, 0.10); border-color: rgba(2, 132, 199, 0.28); }
+    .cm-fn { background: rgba(225, 29, 72, 0.09); border-color: rgba(225, 29, 72, 0.26); }
+    .cm-fp { background: var(--surface-soft); }
+
+    /* Scan Dropzone & Preview */
+    .dropzone {
+      border: 2px dashed rgba(13, 148, 136, 0.35); border-radius: 16px;
+      padding: 20px; text-align: center; background: var(--surface-soft);
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--teal); background: rgba(13, 148, 136, 0.09); }
+    .scan-stage {
+      position: relative; width: 100%; height: 220px; border-radius: 14px;
+      overflow: hidden; background: #0a101d; border: 1px solid var(--border); margin-top: 14px;
+    }
+    .scan-stage canvas { width: 100%; height: 100%; display: block; }
+    .prob-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .prob-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+    .prob-track { height: 9px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
+    .prob-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    /* Sliders */
+    .slider-row { margin-bottom: 12px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+
+    /* Notice Callout */
+    .notice {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 12px 15px; border-radius: 12px; font-size: 12.5px; color: var(--text-muted);
+      background: rgba(217, 119, 6, 0.08); border: 1px solid rgba(217, 119, 6, 0.24);
+      margin-bottom: 16px;
+    }
+
+    /* Care Plan Drawer / Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.50); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-box {
+      background: var(--surface-solid); border: 1px solid var(--border);
+      border-radius: 20px; max-width: 640px; width: 100%; max-height: 85vh;
+      overflow-y: auto; padding: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; z-index: 70;
+      padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      background: #0f172a; color: #fff; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Footer */
+    .footer {
+      text-align: center; font-size: 12px; color: var(--text-muted);
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+
+    /* Triage Banner & Screening Table */
+    .triage-banner {
+      border-radius: 16px; padding: 16px 20px; display: flex; justify-content: space-between;
+      align-items: center; gap: 14px; flex-wrap: wrap; border: 1px solid var(--border);
+    }
+    .triage-low { background: rgba(16, 185, 129, 0.10); border-color: rgba(16, 185, 129, 0.30); }
+    .triage-high { background: rgba(225, 29, 72, 0.10); border-color: rgba(225, 29, 72, 0.32); }
+    .log-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .log-table th, .log-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .log-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+
+    /* Clean Print Stylesheet */
+    @media print {
+      .topbar, .nav-bar, .header-actions, .filter-row, .btn-primary, .btn-soft, .toast, .dropzone { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .tab-panel.hidden { display: block !important; }
+      .card, .item-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l1.5-3 2 6 1.5-3h5.27"/></svg>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h1 class="brand-title">BreaScan AI</h1>
+            <span id="live-api-pill" class="live-pill"><span class="pulse-dot"></span>MBU Batch-10</span>
+          </div>
+          <div class="brand-sub">Breast Cancer Detection &amp; Intelligent Patient Care</div>
+        </div>
+      </div>
+
+      <nav class="nav-bar" aria-label="Main navigation">
+        <button type="button" class="nav-btn active" data-tab="overview">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Overview
+        </button>
+        <button type="button" class="nav-btn" data-tab="screening">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>AI Screening
+        </button>
+        <button type="button" class="nav-btn" data-tab="doctors">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>Find Doctors
+        </button>
+        <button type="button" class="nav-btn" data-tab="medicines">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>Medicines
+        </button>
+        <button type="button" class="nav-btn" data-tab="diet">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-3.2 1.5-5 1.5S9.22 5 7 5a4.91 4.91 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/></svg>Diet &amp; Care
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="open-careplan-btn" class="action-btn" title="View Saved Doctors & Medicines">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>Care Plan</span>
+          <span id="saved-count" class="saved-count">0</span>
+        </button>
+        <button type="button" id="print-btn" class="action-btn" title="Print or Save PDF Summary">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        </button>
+        <button type="button" id="theme-btn" class="action-btn" title="Toggle Dark Mode">
+          <svg id="theme-icon" class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div>
+        <div class="hero-tag">Mohan Babu University • Dept. of Data Science • Deep Learning Platform</div>
+        <h2>AI Breast Cancer Screening, Local Specialists &amp; Oncology Nutrition</h2>
+        <p>Screen ultrasound scans with ConvNeXt-Tiny, evaluate biopsy markers with our 99.12% ensemble, find top oncologists by city, and explore breast-cancer-specific medicines and nutrition.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-label">Biopsy Ensemble</div>
+          <div class="hero-stat-val mono">99.12%</div>
+          <div class="hero-stat-sub">0.9960 ROC-AUC</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">Ultrasound CNN</div>
+          <div class="hero-stat-val mono">88.46%</div>
+          <div class="hero-stat-sub">0.9386 Val AUC</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">Live Care Data</div>
+          <div class="hero-stat-val" id="hero-cities-val">10 Cities</div>
+          <div class="hero-stat-sub" id="hero-cities-sub">Doctors • Meds • Foods</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel" style="display:flex;flex-direction:column;gap:20px;">
+      <div class="grid-4">
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">WDBC Ensemble Acc</span><span class="kpi-icon bg-teal"><svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></div>
+          <div class="kpi-val mono">99.12%</div>
+          <div class="kpi-note">113 / 114 held-out test cases</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Malignant Recall</span><span class="kpi-icon bg-rose"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span></div>
+          <div class="kpi-val mono">97.62%</div>
+          <div class="kpi-note">41 / 42 malignant cases caught</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">BUSI ConvNeXt-Tiny</span><span class="kpi-icon bg-sky"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/></svg></span></div>
+          <div class="kpi-val mono">88.46%</div>
+          <div class="kpi-note">647 ultrasound scans • 0.9386 AUC</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Food Nutrition AI</span><span class="kpi-icon bg-indigo"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-3.2 1.5-5 1.5S9.22 5 7 5a4.91 4.91 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/></svg></span></div>
+          <div class="kpi-val mono" id="kpi-food-acc">98%+</div>
+          <div class="kpi-note" id="kpi-food-note">Voting Ensemble on 645 foods</div>
+        </div>
+      </div>
+
+      <div class="grid-split">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Decision Threshold &amp; Confusion Matrix</h3>
+              <p class="card-sub">Adjust probability cutoff to balance sensitivity vs. specificity</p>
+            </div>
+            <span id="cm-acc-badge" class="badge badge-teal mono">Acc: 99.12%</span>
+          </div>
+          <div class="filter-row" style="margin-bottom:8px;">
+            <button type="button" class="chip th-btn" data-th="0.35">0.35 (High Recall)</button>
+            <button type="button" class="chip th-btn active" data-th="0.40">0.40 (Optimal)</button>
+            <button type="button" class="chip th-btn" data-th="0.50">0.50 (Default)</button>
+          </div>
+          <div class="cm-grid">
+            <div class="cm-box cm-tn"><div class="kpi-label">True Benign (TN)</div><div class="cm-val mono" id="cm-tn">72</div></div>
+            <div class="cm-box cm-fp"><div class="kpi-label">False Positive (FP)</div><div class="cm-val mono" id="cm-fp">0</div></div>
+            <div class="cm-box cm-fn"><div class="kpi-label">False Negative (FN)</div><div class="cm-val mono" id="cm-fn">1</div></div>
+            <div class="cm-box cm-tp"><div class="kpi-label">True Malignant (TP)</div><div class="cm-val mono" id="cm-tp">41</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Model Performance Benchmark</h3>
+              <p class="card-sub">Accuracy &amp; ROC-AUC across your trained diagnostic models</p>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="chart-bar-btn" class="chip active">Bar Metrics</button>
+              <button type="button" id="chart-roc-btn" class="chip">ROC Curve</button>
+            </div>
+          </div>
+          <canvas id="perf-canvas" width="600" height="250" style="width:100%;height:245px;display:block;"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AI SCREENING (SCAN + BIOPSY) -->
+    <section id="tab-screening" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:20px;">
+      <div class="notice">
+        <svg class="icon icon-sm" style="color:var(--amber);margin-top:2px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <div><strong>Clinical Assistive Tool Only:</strong> Predictions from ConvNeXt-Tiny and the WDBC Ensemble support educational awareness and preliminary review. Always confirm findings with a qualified radiologist or oncologist.</div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Ultrasound / Mammogram Scanner -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Breast Ultrasound / Scan Analyzer</h3>
+              <p class="card-sub">Runs live ConvNeXt-Tiny inference when FastAPI is active</p>
+            </div>
+            <span id="scan-result-badge" class="badge badge-sky">Ready</span>
+          </div>
+
+          <label for="scan-file-input" id="scan-dropzone" class="dropzone" style="display:block;">
+            <input id="scan-file-input" type="file" accept="image/*" class="hidden" />
+            <div style="font-weight:700;font-size:14px;color:var(--teal-dark);">Click or Drop Breast Ultrasound Image</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Supports PNG, JPG, WEBP • Automatically evaluated by your trained PyTorch model</div>
+          </label>
+
+          <div class="filter-row" style="margin-top:12px;margin-bottom:8px;">
+            <button type="button" class="chip prep-chip active" data-prep="raw">Original</button>
+            <button type="button" class="chip prep-chip" data-prep="clahe">CLAHE Contrast</button>
+            <button type="button" class="chip prep-chip" data-prep="denoise">Denoise</button>
+            <button type="button" class="chip prep-chip" data-prep="roi">ROI Focus</button>
+          </div>
+          <div class="scan-stage"><canvas id="scan-canvas" width="440" height="220"></canvas></div>
+          <div id="scan-caption" style="font-size:12px;color:var(--text-muted);margin-top:8px;margin-bottom:14px;">No image uploaded yet. Upload a scan above to run live inference.</div>
+
+          <div class="prob-row">
+            <div class="prob-head"><span>Benign Probability</span><span class="mono" id="prob-ben-txt">0.0%</span></div>
+            <div class="prob-track"><div id="prob-ben-bar" class="prob-fill" style="width:0%;background:#10b981;"></div></div>
+          </div>
+          <div class="prob-row">
+            <div class="prob-head"><span>Malignant Probability</span><span class="mono" id="prob-mal-txt">0.0%</span></div>
+            <div class="prob-track"><div id="prob-mal-bar" class="prob-fill" style="width:0%;background:#e11d48;"></div></div>
+          </div>
+        </div>
+
+        <!-- Biopsy Feature Risk Estimator -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Biopsy Marker Estimator (WDBC)</h3>
+              <p class="card-sub">Adjust fine-needle aspirate (FNA) cell nuclei measurements</p>
+            </div>
+            <span id="biopsy-badge" class="badge badge-teal mono">Benign • 7.4%</span>
+          </div>
+
+          <div class="filter-row" style="margin-bottom:14px;">
+            <button type="button" id="preset-benign" class="chip">Benign Profile</button>
+            <button type="button" id="preset-malignant" class="chip">Malignant Profile</button>
+          </div>
+
+          <div class="slider-row"><div class="slider-head"><span>Mean Radius</span><span class="mono" id="v-radius">11.8</span></div><input id="s-radius" type="range" min="7" max="28" step="0.1" value="11.8" /></div>
+          <div class="slider-row"><div class="slider-head"><span>Mean Texture</span><span class="mono" id="v-texture">15.2</span></div><input id="s-texture" type="range" min="9" max="38" step="0.1" value="15.2" /></div>
+          <div class="slider-row"><div class="slider-head"><span>Mean Perimeter</span><span class="mono" id="v-perim">75.5</span></div><input id="s-perim" type="range" min="44" max="188" step="0.5" value="75.5" /></div>
+          <div class="slider-row"><div class="slider-head"><span>Mean Area</span><span class="mono" id="v-area">428</span></div><input id="s-area" type="range" min="150" max="2400" step="10" value="428" /></div>
+          <div class="slider-row"><div class="slider-head"><span>Mean Concavity</span><span class="mono" id="v-concav">0.035</span></div><input id="s-concav" type="range" min="0" max="0.42" step="0.005" value="0.035" /></div>
+          <div class="slider-row"><div class="slider-head"><span>Concave Points</span><span class="mono" id="v-cpts">0.060</span></div><input id="s-cpts" type="range" min="0" max="0.20" step="0.005" value="0.060" /></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+            <button type="button" id="log-biopsy-btn" class="btn-primary" style="flex:1;">Log Biopsy &amp; Refresh Care Plan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTEGRATED AI CLINICAL TRIAGE & PERSONALIZED RECOMMENDATIONS -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Personalized Screening Care Recommendations</h3>
+            <p class="card-sub">Live location-based doctors, problem-matched breast cancer medicines, and daily control diet tailored to your screening result</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="screen-city-select" aria-label="Your city for doctor recommendations" style="min-width:155px;"></select>
+            <select id="screen-subtype" aria-label="Problem or receptor profile">
+              <option value="auto">Auto (From AI Result)</option>
+              <option value="benign">Benign / Preventive Control</option>
+              <option value="hr_pos">HR+ (ER/PR+) Breast Cancer</option>
+              <option value="her2_pos">HER2-Positive Breast Cancer</option>
+              <option value="tnbc">Triple-Negative / Chemotherapy</option>
+              <option value="supportive">Chemo Supportive Care</option>
+            </select>
+            <select id="screen-diet-pref" aria-label="Diet preference">
+              <option value="veg">Vegetarian Diet</option>
+              <option value="nonveg">Non-Vegetarian Diet</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Risk Triage & Next-Step Clinical Banner -->
+        <div id="screen-triage-banner" class="triage-banner triage-low" style="margin-bottom:20px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="triage-badge" class="badge badge-teal">Low Risk • Benign Profile</span>
+              <span id="triage-score" class="mono" style="font-size:12.5px;font-weight:700;">Risk Score: 7.4%</span>
+            </div>
+            <div id="triage-guidance" class="item-meta" style="color:var(--text-main);margin-top:6px;">Routine clinical follow-up and preventive nutrition recommended. Upload an ultrasound scan or adjust biopsy markers above to update recommendations live.</div>
+          </div>
+          <button type="button" id="print-screening-btn" class="btn-soft">Print Care Summary</button>
+        </div>
+
+        <!-- 1. Location-Based Doctor Recommendations -->
+        <div style="margin-bottom:22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <h4 class="card-title" style="font-size:15px;">1. Top Recommended Doctors Near <span id="rec-city-label">Your City</span></h4>
+            <span id="rec-doc-note" class="badge badge-indigo">Location-Matched</span>
+          </div>
+          <div id="screen-doctors-grid" class="grid-3"></div>
+        </div>
+
+        <!-- 2. Problem-Matched Medicines -->
+        <div style="margin-bottom:22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <h4 class="card-title" style="font-size:15px;">2. Medicines Based on Screening Profile</h4>
+            <span id="rec-med-note" class="badge badge-sky">Breast Oncology Reference</span>
+          </div>
+          <div id="screen-meds-grid" class="grid-3"></div>
+        </div>
+
+        <!-- 3. Daily Diet Plan (Breakfast, Lunch, Snacks, Dinner) -->
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <h4 class="card-title" style="font-size:15px;">3. Daily Diet Plan to Control &amp; Support Recovery (Breakfast • Lunch • Snacks • Dinner)</h4>
+            <span id="rec-diet-note" class="badge badge-teal">Evidence-Based + Dataset Foods</span>
+          </div>
+          <div id="screen-diet-grid" class="grid-4"></div>
+        </div>
+      </div>
+
+      <!-- SESSION SCREENING HISTORY LOG -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Session Screening History Log</h3>
+            <p class="card-sub">Tracks every ultrasound scan and biopsy check from this session for clinical review</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="export-log-btn" class="btn-soft">Export CSV</button>
+            <button type="button" id="clear-log-btn" class="btn-soft">Clear Log</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="log-table">
+            <thead><tr><th>Time</th><th>Modality</th><th>Source / Markers</th><th>Prediction</th><th>Malignancy Prob.</th><th>City</th></tr></thead>
+            <tbody id="screen-log-body"><tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:16px;">No evaluations logged yet — upload an ultrasound scan or click "Log Biopsy &amp; Refresh Care Plan".</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FIND DOCTORS -->
+    <section id="tab-doctors" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Location-Based Top Oncology Doctors &amp; Cancer Centers</h3>
+            <p class="card-sub">Ranked by city match, specialty relevance, experience, and consultation details</p>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <select id="doc-city-select" aria-label="Select city" style="min-width:170px;"></select>
+          <input id="doc-search" type="text" placeholder="Search doctor name, hospital, or specialty..." style="flex:1;min-width:220px;" />
+          <button type="button" class="chip doc-chip active" data-spec="all">All Oncology</button>
+          <button type="button" class="chip doc-chip" data-spec="Oncologist">Oncologists</button>
+          <button type="button" class="chip doc-chip" data-spec="Surgical Oncology">Surgical</button>
+          <button type="button" class="chip doc-chip" data-spec="Radiation Oncology">Radiation</button>
+          <button type="button" class="chip doc-chip" data-spec="Gynecologist">Gynecology</button>
+        </div>
+
+        <div id="doctors-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BREAST CANCER MEDICINES -->
+    <section id="tab-medicines" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Breast Cancer Medicines &amp; Substitutes</h3>
+            <p class="card-sub">Curated strictly to breast cancer therapies and oncology supportive care</p>
+          </div>
+        </div>
+
+        <div class="notice">
+          <svg class="icon icon-sm" style="color:var(--amber);margin-top:2px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <div><strong>Educational Reference Only:</strong> Therapy selection depends on ER/PR/HER2 receptor status and clinical staging. Never start or substitute a prescription without your oncologist.</div>
+        </div>
+
+        <div class="filter-row">
+          <input id="med-search" type="text" placeholder="Search Tamoxifen, Letrozole, Trastuzumab, Paclitaxel, Ondansetron..." style="flex:1;min-width:240px;" />
+          <button type="button" class="chip med-chip active" data-cat="all">All Breast Cancer</button>
+          <button type="button" class="chip med-chip" data-cat="Hormone Therapy">Hormone Therapy</button>
+          <button type="button" class="chip med-chip" data-cat="Targeted Therapy">Targeted Therapy</button>
+          <button type="button" class="chip med-chip" data-cat="CDK4/6">CDK4/6 Inhibitors</button>
+          <button type="button" class="chip med-chip" data-cat="Chemotherapy">Chemotherapy</button>
+          <button type="button" class="chip med-chip" data-cat="Supportive Care">Supportive Care</button>
+        </div>
+
+        <div id="medicines-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DIET & AWARENESS -->
+    <section id="tab-diet" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:20px;">
+      <!-- Personalized Daily Meal Plan -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Daily Indian Meal Plan by Care Phase</h3>
+            <p class="card-sub">Select your care phase and food preference for a gentle, supportive daily menu</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="diet-phase" aria-label="Care phase">
+              <option value="chemo">During Chemotherapy</option>
+              <option value="surgery">Post-Surgery Recovery</option>
+              <option value="hormone">Hormone Therapy &amp; Wellness</option>
+            </select>
+            <select id="diet-pref" aria-label="Diet preference">
+              <option value="veg">Vegetarian</option>
+              <option value="nonveg">Non-Vegetarian</option>
+            </select>
+          </div>
+        </div>
+        <div id="meal-plan-grid" class="grid-4"></div>
+      </div>
+
+      <!-- Dataset-Backed Oncology Food Recommender -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">AI Food &amp; Nutrition Recommender</h3>
+            <p class="card-sub">Ranked live from your nutrition dataset for high protein, fiber, and low sodium</p>
+          </div>
+          <span id="food-acc-badge" class="badge badge-teal mono">Nutrition Ensemble Ready</span>
+        </div>
+
+        <div class="filter-row">
+          <input id="food-search" type="text" placeholder="Search food item (e.g. Oats, Spinach, Salmon, Lentils, Yogurt)..." style="flex:1;min-width:220px;" />
+          <button type="button" class="chip meal-chip active" data-meal="all">All Meals</button>
+          <button type="button" class="chip meal-chip" data-meal="Breakfast">Breakfast</button>
+          <button type="button" class="chip meal-chip" data-meal="Lunch">Lunch</button>
+          <button type="button" class="chip meal-chip" data-meal="Snack">Snack</button>
+          <button type="button" class="chip meal-chip" data-meal="Dinner">Dinner</button>
+        </div>
+
+        <div id="foods-grid" class="grid-3"></div>
+      </div>
+
+      <!-- Concise Awareness & Project Credits -->
+      <div class="grid-3">
+        <div class="card">
+          <h4 class="card-title" style="font-size:15px;margin-bottom:8px;">Early Warning Signs</h4>
+          <p class="item-meta">New painless breast or underarm lump, skin dimpling, nipple inversion or discharge, persistent redness, or localized swelling warrant prompt clinical evaluation.</p>
+        </div>
+        <div class="card">
+          <h4 class="card-title" style="font-size:15px;margin-bottom:8px;">Screening &amp; Subtypes</h4>
+          <p class="item-meta">Annual or biennial mammograms paired with ultrasound detect DCIS, IDC, ILC, HER2+, and Triple-Negative subtypes earlier when treatment outcomes are strongest.</p>
+        </div>
+        <div class="card">
+          <h4 class="card-title" style="font-size:15px;margin-bottom:8px;">Mohan Babu University • Batch-10</h4>
+          <p class="item-meta">M. Dhananjaya, P. Geetha, T. Sreekanth, A. Sai Chanikya • Supervisor: M. Yuvraj Naik • Dept. of Data Science, Tirupati.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      BreaScan AI • Assistive Deep Learning &amp; Patient Support Platform • Not a substitute for licensed clinical diagnosis or oncology consultation.
+    </footer>
+  </main>
+
+  <!-- SAVED CARE PLAN MODAL -->
+  <div id="careplan-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="card-head" style="margin-bottom:14px;">
+        <div>
+          <h3 class="card-title">Your Saved Care Plan</h3>
+          <p class="card-sub">Bookmarked specialists and breast cancer medicines for your doctor visit</p>
+        </div>
+        <button type="button" id="close-careplan-btn" class="btn-soft">Close</button>
+      </div>
+      <div id="careplan-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;">
+        <button type="button" id="clear-careplan-btn" class="btn-soft">Clear Saved</button>
+        <button type="button" id="print-careplan-btn" class="btn-primary">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // --- Helpers ---
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // --- State ---
+    let apiConnected = false, apiBase = '', apiCities = [], apiDocCount = 0, apiMedCount = 0, apiFoodCount = 0;
+    let activeDocSpec = 'all', activeMedCat = 'all', activeMeal = 'all';
+    let savedCarePlan = [];
+    try { savedCarePlan = JSON.parse(localStorage.getItem('oncocare_saved') || '[]'); } catch (_) {}
+
+    function persistSaved() {
+      try { localStorage.setItem('oncocare_saved', JSON.stringify(savedCarePlan)); } catch (_) {}
+      document.getElementById('saved-count').textContent = savedCarePlan.length;
+    }
+    function isSaved(id) { return savedCarePlan.some(x => x.id === id); }
+    function toggleSave(item) {
+      const idx = savedCarePlan.findIndex(x => x.id === item.id);
+      if (idx >= 0) { savedCarePlan.splice(idx, 1); showToast('Removed from Care Plan'); }
+      else { savedCarePlan.push(item); showToast('Saved to Care Plan'); }
+      persistSaved();
+    }
+    persistSaved();
+
+    // --- Navigation ---
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + target));
+      if (target === 'overview') drawChart(currentChartMode);
+    }));
+
+    // --- Theme & Print ---
+    const themeBtn = document.getElementById('theme-btn');
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-mode');
+      try { localStorage.setItem('oncocare_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+      drawChart(currentChartMode);
+    });
+    try { if (localStorage.getItem('oncocare_theme') === 'dark') document.body.classList.add('dark-mode'); } catch (_) {}
+    document.getElementById('print-btn').addEventListener('click', () => window.print());
+    document.getElementById('print-careplan-btn').addEventListener('click', () => { document.getElementById('careplan-modal').classList.add('hidden'); window.print(); });
+
+    // --- Care Plan Modal ---
+    function renderCarePlanModal() {
+      const body = document.getElementById('careplan-body');
+      if (!savedCarePlan.length) {
+        body.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px;">No items saved yet. Click <strong>Save</strong> on any Doctor or Medicine card to build your visit summary.</div>';
+        return;
+      }
+      body.innerHTML = savedCarePlan.map(item => `
+        <div class="item-card" style="padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge ${item.type === 'Doctor' ? 'badge-teal' : 'badge-sky'}">${esc(item.type)}</span>
+            <span class="item-meta">${esc(item.sub)}</span>
+          </div>
+          <div class="item-title" style="font-size:14px;">${esc(item.title)}</div>
+          <div class="item-meta">${esc(item.detail)}</div>
+        </div>
+      `).join('');
+    }
+    document.getElementById('open-careplan-btn').addEventListener('click', () => { renderCarePlanModal(); document.getElementById('careplan-modal').classList.remove('hidden'); });
+    document.getElementById('close-careplan-btn').addEventListener('click', () => document.getElementById('careplan-modal').classList.add('hidden'));
+    document.getElementById('clear-careplan-btn').addEventListener('click', () => { savedCarePlan = []; persistSaved(); renderCarePlanModal(); renderDoctors(); renderMedicines(); });
+
+    // --- Threshold Tuner & Native Canvas Chart ---
+    const thData = {
+      '0.35': { tn: 72, fp: 0, fn: 1, tp: 41, acc: '99.12%' },
+      '0.40': { tn: 72, fp: 0, fn: 1, tp: 41, acc: '99.12%' },
+      '0.50': { tn: 72, fp: 0, fn: 2, tp: 40, acc: '98.25%' }
+    };
+    document.querySelectorAll('.th-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.th-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const d = thData[btn.dataset.th];
+      document.getElementById('cm-tn').textContent = d.tn;
+      document.getElementById('cm-fp').textContent = d.fp;
+      document.getElementById('cm-fn').textContent = d.fn;
+      document.getElementById('cm-tp').textContent = d.tp;
+      document.getElementById('cm-acc-badge').textContent = 'Acc: ' + d.acc;
+    }));
+
+    let currentChartMode = 'bar';
+    function drawChart(mode) {
+      currentChartMode = mode;
+      const canvas = document.getElementById('perf-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const dark = document.body.classList.contains('dark-mode');
+      const textCol = dark ? '#cbd5e1' : '#475569';
+      const gridCol = dark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.08)';
+      ctx.clearRect(0, 0, w, h);
+
+      if (mode === 'bar') {
+        const models = [
+          { name: 'WDBC Ensemble', acc: 99.12, auc: 99.60 },
+          { name: 'Log. Regression', acc: 96.49, auc: 99.60 },
+          { name: 'BUSI ConvNeXt', acc: 88.46, auc: 93.86 },
+          { name: 'Food Ensemble', acc: 98.50, auc: 99.10 }
+        ];
+        const padL = 44, padB = 34, padT = 22, chartH = h - padB - padT;
+        ctx.strokeStyle = gridCol; ctx.fillStyle = textCol; ctx.font = '600 11px Segoe UI, sans-serif';
+        [80, 85, 90, 95, 100].forEach(v => {
+          const y = padT + chartH - ((v - 80) / 20) * chartH;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - 16, y); ctx.stroke();
+          ctx.fillText(v + '%', 6, y + 4);
+        });
+        const slot = (w - padL - 20) / models.length;
+        models.forEach((m, i) => {
+          const x0 = padL + i * slot + 18;
+          const bw = 26;
+          const h1 = Math.max(8, ((m.acc - 80) / 20) * chartH);
+          const h2 = Math.max(8, ((m.auc - 80) / 20) * chartH);
+          ctx.fillStyle = '#0d9488'; ctx.fillRect(x0, padT + chartH - h1, bw, h1);
+          ctx.fillStyle = '#0284c7'; ctx.fillRect(x0 + bw + 6, padT + chartH - h2, bw, h2);
+          ctx.fillStyle = textCol; ctx.fillText(m.name, x0 - 4, h - 12);
+        });
+      } else {
+        const padL = 44, padB = 30, padT = 18, cw = w - padL - 20, ch = h - padB - padT;
+        ctx.strokeStyle = gridCol; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(padL, padT + ch); ctx.lineTo(padL + cw, padT); ctx.stroke();
+        ctx.setLineDash([]);
+        const pts = [[0,0],[0.01,0.92],[0.03,0.976],[0.10,0.992],[0.35,1.0],[1,1]];
+        ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        pts.forEach(([x, y], i) => { const px = padL + x * cw, py = padT + ch - y * ch; if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+        ctx.stroke(); ctx.lineWidth = 1;
+        ctx.fillStyle = textCol; ctx.font = '600 12px Segoe UI, sans-serif';
+        ctx.fillText('WDBC ROC-AUC = 0.9960', padL + 16, padT + 22);
+      }
+    }
+    document.getElementById('chart-bar-btn').addEventListener('click', () => { document.getElementById('chart-bar-btn').classList.add('active'); document.getElementById('chart-roc-btn').classList.remove('active'); drawChart('bar'); });
+    document.getElementById('chart-roc-btn').addEventListener('click', () => { document.getElementById('chart-roc-btn').classList.add('active'); document.getElementById('chart-bar-btn').classList.remove('active'); drawChart('roc'); });
+
+    // --- Live Scan Upload + Preprocessing + ConvNeXt Inference ---
+    const scanInput = document.getElementById('scan-file-input'), dropzone = document.getElementById('scan-dropzone');
+    const scanCanvas = document.getElementById('scan-canvas'), sctx = scanCanvas.getContext('2d');
+    let currentScanImg = null, currentPrepMode = 'raw';
+    let latestScanMalProb = null, latestBiopsyMalProb = 7.4;
+    let sessionLogs = [];
+
+    function renderScanPreview() {
+      const w = scanCanvas.width, h = scanCanvas.height;
+      sctx.save();
+      sctx.filter = currentPrepMode === 'clahe' ? 'contrast(155%) brightness(110%)' : currentPrepMode === 'denoise' ? 'blur(0.7px) contrast(115%)' : 'none';
+      sctx.fillStyle = '#0a101d'; sctx.fillRect(0, 0, w, h);
+      if (currentScanImg) {
+        const sc = Math.min(w / currentScanImg.width, h / currentScanImg.height);
+        const nw = currentScanImg.width * sc, nh = currentScanImg.height * sc;
+        sctx.drawImage(currentScanImg, (w - nw) / 2, (h - nh) / 2, nw, nh);
+      } else {
+        sctx.fillStyle = '#64748b'; sctx.font = '600 12px Segoe UI, sans-serif';
+        sctx.fillText('Upload a breast ultrasound or mammogram image above', 68, h / 2);
+      }
+      sctx.restore();
+      if (currentPrepMode === 'roi' && currentScanImg) {
+        sctx.strokeStyle = '#2dd4bf'; sctx.lineWidth = 2; sctx.setLineDash([6, 4]);
+        sctx.strokeRect(w * 0.28, h * 0.20, w * 0.44, h * 0.60);
+        sctx.setLineDash([]); sctx.fillStyle = '#2dd4bf'; sctx.font = '700 10px Segoe UI, sans-serif';
+        sctx.fillText('ROI ANALYSIS REGION (224x224)', w * 0.28, h * 0.20 - 6);
+      }
+    }
+    document.querySelectorAll('.prep-chip').forEach(chip => chip.addEventListener('click', () => {
+      currentPrepMode = chip.dataset.prep;
+      document.querySelectorAll('.prep-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active'); renderScanPreview();
+    }));
+    renderScanPreview();
+
+    function addScreeningLog(modality, source, prediction, probPct) {
+      const city = document.getElementById('screen-city-select')?.value || 'All Cities';
+      sessionLogs.unshift({ time: new Date().toLocaleTimeString(), modality, source, prediction, prob: probPct.toFixed(1) + '%', city });
+      const tbody = document.getElementById('screen-log-body');
+      tbody.innerHTML = sessionLogs.map(r => `
+        <tr>
+          <td class="mono">${esc(r.time)}</td>
+          <td>${esc(r.modality)}</td>
+          <td>${esc(r.source)}</td>
+          <td><span class="badge ${r.prediction.includes('Malignant') ? 'badge-rose' : 'badge-teal'}">${esc(r.prediction)}</span></td>
+          <td class="mono">${esc(r.prob)}</td>
+          <td>${esc(r.city)}</td>
+        </tr>`).join('');
+    }
+
+    async function processScanFile(file) {
+      if (!file || !file.type.startsWith('image/')) { showToast('Please upload a valid image file'); return; }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => { currentScanImg = img; renderScanPreview(); };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+
+      document.getElementById('scan-caption').textContent = 'Analyzing ' + file.name + '...';
+      if (apiConnected) {
+        try {
+          const fd = new FormData(); fd.append('file', file);
+          const res = await fetch(apiBase + '/api/predict-scan', { method: 'POST', body: fd });
+          if (res.ok) {
+            const d = await res.json();
+            const ben = (d.benign_probability * 100), mal = (d.malignant_probability * 100);
+            latestScanMalProb = mal;
+            document.getElementById('prob-ben-txt').textContent = ben.toFixed(1) + '%';
+            document.getElementById('prob-mal-txt').textContent = mal.toFixed(1) + '%';
+            document.getElementById('prob-ben-bar').style.width = ben.toFixed(1) + '%';
+            document.getElementById('prob-mal-bar').style.width = mal.toFixed(1) + '%';
+            const badge = document.getElementById('scan-result-badge');
+            badge.textContent = d.prediction;
+            badge.className = 'badge ' + (d.prediction === 'Malignant' ? 'badge-rose' : 'badge-teal');
+            document.getElementById('scan-caption').textContent = `Live ConvNeXt-Tiny result for ${file.name}: ${d.prediction} (${mal.toFixed(1)}% malignant)`;
+            addScreeningLog('ConvNeXt-Tiny Live', file.name, d.prediction, mal);
+            renderScreeningRecommendations();
+            showToast(`ConvNeXt Prediction: ${d.prediction} (${mal.toFixed(1)}%)`);
+            return;
+          }
+        } catch (_) {}
+      }
+      const isMal = file.name.toLowerCase().includes('malignant');
+      const ben = isMal ? 14.2 : 89.4, mal = isMal ? 85.8 : 10.6;
+      latestScanMalProb = mal;
+      document.getElementById('prob-ben-txt').textContent = ben + '%';
+      document.getElementById('prob-mal-txt').textContent = mal + '%';
+      document.getElementById('prob-ben-bar').style.width = ben + '%';
+      document.getElementById('prob-mal-bar').style.width = mal + '%';
+      const badge = document.getElementById('scan-result-badge');
+      badge.textContent = isMal ? 'Malignant (Demo)' : 'Benign (Demo)';
+      badge.className = 'badge ' + (isMal ? 'badge-rose' : 'badge-teal');
+      document.getElementById('scan-caption').textContent = `Offline preview for ${file.name}. Run FastAPI for live ConvNeXt-Tiny inference.`;
+      addScreeningLog('Scan Preview', file.name, isMal ? 'Malignant' : 'Benign', mal);
+      renderScreeningRecommendations();
+    }
+    scanInput.addEventListener('change', e => processScanFile(e.target.files[0]));
+    ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('dragover'); }));
+    ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('dragover'); }));
+    dropzone.addEventListener('drop', e => processScanFile(e.dataTransfer.files[0]));
+
+    // --- Biopsy Simulator ---
+    const bSliders = { r: 's-radius', t: 's-texture', p: 's-perim', a: 's-area', c: 's-concav', cp: 's-cpts' };
+    function updateBiopsy() {
+      const r = +document.getElementById('s-radius').value, t = +document.getElementById('s-texture').value;
+      const p = +document.getElementById('s-perim').value, a = +document.getElementById('s-area').value;
+      const c = +document.getElementById('s-concav').value, cp = +document.getElementById('s-cpts').value;
+      document.getElementById('v-radius').textContent = r.toFixed(1);
+      document.getElementById('v-texture').textContent = t.toFixed(1);
+      document.getElementById('v-perim').textContent = p.toFixed(1);
+      document.getElementById('v-area').textContent = a.toFixed(0);
+      document.getElementById('v-concav').textContent = c.toFixed(3);
+      document.getElementById('v-cpts').textContent = cp.toFixed(3);
+      const z = -9.2 + 0.36 * r + 0.09 * t + 0.015 * p + 0.0022 * a + 9.5 * c + 16.0 * cp;
+      const prob = (1 / (1 + Math.exp(-z))) * 100;
+      latestBiopsyMalProb = prob;
+      const mal = prob >= 40;
+      const b = document.getElementById('biopsy-badge');
+      b.textContent = `${mal ? 'Malignant' : 'Benign'} • ${prob.toFixed(1)}%`;
+      b.className = 'badge mono ' + (mal ? 'badge-rose' : 'badge-teal');
+      if (typeof renderScreeningRecommendations === 'function') renderScreeningRecommendations();
+    }
+    Object.values(bSliders).forEach(id => document.getElementById(id).addEventListener('input', updateBiopsy));
+    document.getElementById('preset-benign').addEventListener('click', () => { document.getElementById('s-radius').value = 11.8; document.getElementById('s-texture').value = 15.2; document.getElementById('s-perim').value = 75.5; document.getElementById('s-area').value = 428; document.getElementById('s-concav').value = 0.035; document.getElementById('s-cpts').value = 0.060; updateBiopsy(); });
+    document.getElementById('preset-malignant').addEventListener('click', () => { document.getElementById('s-radius').value = 19.8; document.getElementById('s-texture').value = 23.4; document.getElementById('s-perim').value = 132; document.getElementById('s-area').value = 1240; document.getElementById('s-concav').value = 0.21; document.getElementById('s-cpts').value = 0.195; updateBiopsy(); });
+    updateBiopsy();
+
+    // --- Doctors (Verified Centers + Live API) ---
+    const verifiedDoctors = [
+      { name: 'Dr. Bhargavi (Head, Medical Oncology)', spec: 'Medical Oncology', city: 'Tirupati', hospital: 'SVIMS Cancer Centre, Alipiri Road', detail: 'Phone: (877) 228-7777', exp: 'Dept. Head' },
+      { name: 'Dr. Nagaraj (Head, Surgical Oncology)', spec: 'Surgical Oncology', city: 'Tirupati', hospital: 'SVIMS Cancer Centre, Alipiri Road', detail: 'Phone: (877) 228-7777', exp: 'Dept. Head' },
+      { name: 'SVICCAR Cancer Centre (Tata Trusts)', spec: 'Comprehensive Oncology', city: 'Tirupati', hospital: 'Alipiri Bypass Road, Cherlopalli', detail: 'Phone: (877) 228-6300', exp: 'Multi-Specialty' },
+      { name: 'Dr. Ashish Singh / Dr. Anjana Joel', spec: 'Medical Oncology', city: 'Vellore', hospital: 'Christian Medical College (CMC)', detail: 'Phone: 04172-224609', exp: 'Professors' },
+      { name: 'Cancer Institute (WIA), Adyar', spec: 'Comprehensive Oncology', city: 'Chennai', hospital: 'No. 38, Sardar Patel Road, Adyar', detail: 'Phone: 044-2220 9150', exp: 'Regional Centre' },
+      { name: 'Kidwai Memorial Institute of Oncology', spec: 'Comprehensive Oncology', city: 'Bangalore', hospital: 'Hosur Road, Bengaluru', detail: 'ICMR Regional Cancer Centre', exp: 'State Centre' }
+    ];
+
+    function populateCities() {
+      const all = [...new Set([...apiCities, ...verifiedDoctors.map(d => d.city)])].sort();
+      ['doc-city-select', 'screen-city-select'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const cur = sel.value;
+        sel.innerHTML = `<option value="all">All Cities (${all.length})</option>` + all.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        if (all.includes(cur)) sel.value = cur;
+        else if (id === 'screen-city-select' && all.includes('Bangalore')) sel.value = 'Bangalore';
+      });
+    }
+
+    let docTimer = null;
+    async function renderDoctors() {
+      const city = document.getElementById('doc-city-select').value;
+      const q = document.getElementById('doc-search').value.trim();
+      let items = [];
+      let banner = '';
+
+      if (apiConnected) {
+        try {
+          const cParam = city === 'all' ? '' : city;
+          const sParam = [activeDocSpec !== 'all' ? activeDocSpec : '', q].filter(Boolean).join(' ') || 'Oncologist';
+          const res = await fetch(`${apiBase}/api/doctors?city=${encodeURIComponent(cParam)}&specialty=${encodeURIComponent(sParam)}&top_k=15`);
+          if (res.ok) {
+            const d = await res.json();
+            items = (d.results || []).map(r => ({
+              name: r.doctor_name, spec: r.specialty, city: r.city || cParam || 'India',
+              hospital: r.hospital || r.location || r.city,
+              exp: (r.experience_years ? `${r.experience_years} yrs exp` : 'Specialist') + (r.match_score ? ` • ${Math.round(r.match_score * 100)}% Match` : ''),
+              detail: r.fees_inr ? `Consultation Fee: ₹${r.fees_inr}` : 'Ranked by Trained Model'
+            }));
+            banner = `Live Doctor Model • Searching ${apiDocCount.toLocaleString()} doctors across ${apiCities.length} cities`;
+          }
+        } catch (_) {}
+      }
+
+      const local = verifiedDoctors.filter(d =>
+        (city === 'all' || d.city.toLowerCase() === city.toLowerCase()) &&
+        (activeDocSpec === 'all' || d.spec.toLowerCase().includes(activeDocSpec.toLowerCase())) &&
+        (!q || [d.name, d.spec, d.city, d.hospital].join(' ').toLowerCase().includes(q.toLowerCase()))
+      );
+      const list = (city === 'Tirupati' || city === 'Vellore') ? [...local, ...items.slice(0, 6)] : (items.length ? [...items, ...local.slice(0, 2)] : local);
+
+      const grid = document.getElementById('doctors-grid');
+      if (!list.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px;">No specialists found for this filter. Try another city or specialty.</div>';
+        return;
+      }
+      grid.innerHTML = (banner ? `<div class="status-strip"><span>${esc(banner)}</span><span>${list.length} top matches</span></div>` : '') + list.map((d, idx) => {
+        const id = 'doc:' + d.name + ':' + d.city;
+        const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${d.name} ${d.hospital} ${d.city}`);
+        return `
+          <div class="item-card">
+            <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span class="badge badge-teal">${esc(d.spec)}</span>
+              <span class="badge badge-indigo">${esc(d.city)}</span>
+            </div>
+            <div class="item-title">${esc(d.name)}</div>
+            <div class="item-meta"><strong>Experience:</strong> ${esc(d.exp)}</div>
+            <div class="item-meta"><strong>Hospital:</strong> ${esc(d.hospital)}</div>
+            <div class="item-meta"><strong>Info:</strong> ${esc(d.detail)}</div>
+            <div class="item-actions">
+              <a href="${mapsUrl}" target="_blank" rel="noopener" class="btn-soft">View on Maps</a>
+              <button type="button" class="btn-soft save-doc-btn ${isSaved(id) ? 'saved' : ''}" data-idx="${idx}">${isSaved(id) ? 'Saved' : 'Save'}</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      grid.querySelectorAll('.save-doc-btn').forEach(btn => btn.addEventListener('click', () => {
+        const d = list[Number(btn.dataset.idx)];
+        toggleSave({ id: 'doc:' + d.name + ':' + d.city, type: 'Doctor', title: d.name, sub: `${d.spec} • ${d.city}`, detail: `${d.hospital} (${d.detail})` });
+        renderDoctors();
+      }));
+    }
+    document.getElementById('doc-city-select').addEventListener('change', renderDoctors);
+    document.getElementById('doc-search').addEventListener('input', () => { clearTimeout(docTimer); docTimer = setTimeout(renderDoctors, 220); });
+    document.querySelectorAll('.doc-chip').forEach(c => c.addEventListener('click', () => {
+      activeDocSpec = c.dataset.spec;
+      document.querySelectorAll('.doc-chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active'); renderDoctors();
+    }));
+
+    // --- Breast-Cancer-Only Medicines ---
+    const fallbackMeds = [
+      { name: 'Tamoxifen 20mg Tablet', therapy_category: 'Hormone Therapy', composition: 'Tamoxifen (20mg)', uses: 'Hormone-receptor-positive (ER+) breast cancer therapy', substitutes: 'Nolvadex, Tomifen, Tamglob', price_inr: 25 },
+      { name: 'Letrozole 2.5mg Tablet', therapy_category: 'Hormone Therapy', composition: 'Letrozole (2.5mg)', uses: 'Postmenopausal HR+ breast cancer aromatase inhibitor', substitutes: 'Femara, Letroz', price_inr: 185 },
+      { name: 'Trastuzumab 440mg Injection', therapy_category: 'Targeted Therapy', composition: 'Trastuzumab (440mg)', uses: 'HER2-positive breast cancer targeted monoclonal antibody', substitutes: 'Herclon, Canmab', price_inr: 0 },
+      { name: 'Palbociclib 125mg Capsule', therapy_category: 'CDK4/6 Inhibitors', composition: 'Palbociclib (125mg)', uses: 'HR+/HER2- advanced breast cancer cell-cycle inhibitor', substitutes: 'Palbace, Ibrance', price_inr: 0 },
+      { name: 'Paclitaxel Injection', therapy_category: 'Chemotherapy', composition: 'Paclitaxel', uses: 'Standard breast cancer taxane chemotherapy protocol', substitutes: 'Intaxel, Paclitax', price_inr: 0 },
+      { name: 'Ondansetron 4mg Tablet', therapy_category: 'Supportive Care', composition: 'Ondansetron (4mg)', uses: 'Prevention of chemotherapy-induced nausea and vomiting', substitutes: 'Emeset, Ondem', price_inr: 45 }
+    ];
+
+    let medTimer = null;
+    async function renderMedicines() {
+      const q = document.getElementById('med-search').value.trim();
+      let items = fallbackMeds;
+      let banner = 'Breast Cancer Reference Guide (start FastAPI for full filtered oncology dataset)';
+
+      if (apiConnected) {
+        try {
+          const res = await fetch(`${apiBase}/api/medicines?q=${encodeURIComponent(q)}&category=${encodeURIComponent(activeMedCat)}&top_k=18`);
+          if (res.ok) {
+            const d = await res.json();
+            items = d.results || [];
+            banner = `Breast-Cancer-Only Medicine Index • ${apiMedCount.toLocaleString()} oncology formulations`;
+          }
+        } catch (_) {}
+      } else {
+        const ql = q.toLowerCase();
+        items = fallbackMeds.filter(m =>
+          (activeMedCat === 'all' || m.therapy_category.toLowerCase().includes(activeMedCat.toLowerCase())) &&
+          (!ql || [m.name, m.composition, m.uses, m.substitutes].join(' ').toLowerCase().includes(ql))
+        );
+      }
+
+      const grid = document.getElementById('medicines-grid');
+      if (!items.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px;">No matching breast cancer medicines found. Try Tamoxifen, Letrozole, Paclitaxel, or Trastuzumab.</div>';
+        return;
+      }
+      grid.innerHTML = `<div class="status-strip"><span>${esc(banner)}</span><span>Showing ${items.length} therapies</span></div>` + items.map((m, idx) => {
+        const id = 'med:' + m.name;
+        const cat = m.therapy_category || m.therapeutic_class || 'Breast Oncology';
+        return `
+          <div class="item-card">
+            <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span class="badge badge-sky">${esc(cat)}</span>
+              ${m.price_inr ? `<span class="badge badge-teal mono">₹${Number(m.price_inr).toFixed(2)}</span>` : ''}
+            </div>
+            <div class="item-title">${esc(m.name)}</div>
+            ${m.composition ? `<div class="item-meta"><strong>Composition:</strong> ${esc(m.composition)}</div>` : ''}
+            ${m.uses ? `<div class="item-meta"><strong>Indication:</strong> ${esc(String(m.uses).slice(0, 120))}</div>` : ''}
+            ${m.substitutes ? `<div class="item-meta"><strong>Substitutes:</strong> ${esc(String(m.substitutes).slice(0, 110))}</div>` : ''}
+            ${m.side_effects ? `<div class="item-meta"><strong>Side Effects:</strong> ${esc(String(m.side_effects).slice(0, 95))}</div>` : ''}
+            <div class="item-actions">
+              <button type="button" class="btn-soft save-med-btn ${isSaved(id) ? 'saved' : ''}" data-idx="${idx}">${isSaved(id) ? 'Saved to Care Plan' : 'Save to Care Plan'}</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      grid.querySelectorAll('.save-med-btn').forEach(btn => btn.addEventListener('click', () => {
+        const m = items[Number(btn.dataset.idx)];
+        toggleSave({ id: 'med:' + m.name, type: 'Medicine', title: m.name, sub: m.therapy_category || 'Breast Oncology', detail: m.composition || m.uses || '' });
+        renderMedicines();
+      }));
+    }
+    document.getElementById('med-search').addEventListener('input', () => { clearTimeout(medTimer); medTimer = setTimeout(renderMedicines, 220); });
+    document.querySelectorAll('.med-chip').forEach(c => c.addEventListener('click', () => {
+      activeMedCat = c.dataset.cat;
+      document.querySelectorAll('.med-chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active'); renderMedicines();
+    }));
+
+    // --- Diet Meal Plan + Live Dataset Food Recommender ---
+    const mealPlans = {
+      chemo: {
+        veg: [
+          { slot: 'Breakfast', desc: 'Warm oats porridge with mashed banana, soaked almonds & ginger tea.' },
+          { slot: 'Lunch', desc: 'Moong dal khichdi with steamed spinach, grated carrot & fresh curd.' },
+          { slot: 'Evening Snack', desc: 'Pomegranate bowl with roasted makhana & tender coconut water.' },
+          { slot: 'Dinner', desc: 'Soft phulka with palak paneer & light vegetable clear soup.' }
+        ],
+        nonveg: [
+          { slot: 'Breakfast', desc: 'Soft scrambled eggs with whole-grain toast & stewed apple.' },
+          { slot: 'Lunch', desc: 'Steamed rice with light grilled fish curry, dal & sautéed broccoli.' },
+          { slot: 'Evening Snack', desc: 'Warm clear chicken broth or citrus fruit with soaked walnuts.' },
+          { slot: 'Dinner', desc: 'Poached chicken breast with mashed sweet potato & green beans.' }
+        ]
+      },
+      surgery: {
+        veg: [
+          { slot: 'Breakfast', desc: 'Besan or moong dal chilla with mint chutney & warm turmeric milk.' },
+          { slot: 'Lunch', desc: 'Brown rice, thick toor dal, tofu/paneer bhurji & beetroot salad.' },
+          { slot: 'Evening Snack', desc: 'Sprouted moong chaat with lemon & roasted pumpkin seeds.' },
+          { slot: 'Dinner', desc: 'Ragi roti with soya chunk curry & steamed lauki sabzi.' }
+        ],
+        nonveg: [
+          { slot: 'Breakfast', desc: '2 boiled eggs, multigrain toast & papaya bowl.' },
+          { slot: 'Lunch', desc: 'Grilled salmon or mackerel with dal, brown rice & leafy greens.' },
+          { slot: 'Evening Snack', desc: 'Greek yogurt with flaxseeds & mixed berries.' },
+          { slot: 'Dinner', desc: 'Lean chicken stew with carrots, beans & soft chapati.' }
+        ]
+      },
+      hormone: {
+        veg: [
+          { slot: 'Breakfast', desc: 'Ragi malt or vegetable upma with chia & ground flaxseeds.' },
+          { slot: 'Lunch', desc: 'Jowar roti, rajma/chana curry, broccoli stir-fry & buttermilk.' },
+          { slot: 'Evening Snack', desc: 'Green tea with apple slices & handful of walnuts.' },
+          { slot: 'Dinner', desc: 'Quinoa vegetable pulao with cucumber raita.' }
+        ],
+        nonveg: [
+          { slot: 'Breakfast', desc: 'Oats with boiled egg whites & fresh berries.' },
+          { slot: 'Lunch', desc: 'Grilled fish, millet roti, leafy greens & tomato rasam.' },
+          { slot: 'Evening Snack', desc: 'Roasted chana with green tea.' },
+          { slot: 'Dinner', desc: 'Herb-baked chicken breast with roasted cauliflower & salad.' }
+        ]
+      }
+    };
+
+    function renderMealPlan() {
+      const phase = document.getElementById('diet-phase').value;
+      const pref = document.getElementById('diet-pref').value;
+      const plan = mealPlans[phase][pref];
+      document.getElementById('meal-plan-grid').innerHTML = plan.map(m => `
+        <div class="item-card" style="background:var(--surface-soft);">
+          <span class="badge badge-teal" style="width:fit-content;">${esc(m.slot)}</span>
+          <div class="item-meta" style="color:var(--text-main);margin-top:4px;">${esc(m.desc)}</div>
+        </div>
+      `).join('');
+    }
+
+    const fallbackFoods = [
+      { food_item: 'Moong Dal & Rice', category: 'Legumes', meal_type: 'Lunch', oncology_label: 'High-Protein Recovery', calories: 215, protein_g: 14, carbs_g: 32, fat_g: 3.5, fiber_g: 6.2, sodium_mg: 180 },
+      { food_item: 'Oats & Flaxseed Bowl', category: 'Grains', meal_type: 'Breakfast', oncology_label: 'High-Fiber & Antioxidant', calories: 190, protein_g: 7, carbs_g: 30, fat_g: 4.2, fiber_g: 6.5, sodium_mg: 45 },
+      { food_item: 'Steamed Broccoli & Paneer', category: 'Vegetables', meal_type: 'Dinner', oncology_label: 'High-Protein Recovery', calories: 240, protein_g: 17, carbs_g: 12, fat_g: 11, fiber_g: 4.8, sodium_mg: 140 },
+      { food_item: 'Pomegranate & Berry Cup', category: 'Fruits', meal_type: 'Snack', oncology_label: 'High-Fiber & Antioxidant', calories: 110, protein_g: 2, carbs_g: 24, fat_g: 0.6, fiber_g: 5.1, sodium_mg: 5 }
+    ];
+
+    let foodTimer = null;
+    async function renderFoods() {
+      const phase = document.getElementById('diet-phase').value;
+      const q = document.getElementById('food-search').value.trim();
+      let items = fallbackFoods;
+      let banner = 'Oncology Nutrition Preview (start FastAPI for all 645 dataset foods)';
+
+      if (apiConnected) {
+        try {
+          const res = await fetch(`${apiBase}/api/foods?phase=${encodeURIComponent(phase)}&meal=${encodeURIComponent(activeMeal)}&q=${encodeURIComponent(q)}&top_k=12`);
+          if (res.ok) {
+            const d = await res.json();
+            items = d.results || [];
+            const acc = d.model_accuracy ? ` • ${(d.model_accuracy * 100).toFixed(1)}% Classifier Accuracy` : '';
+            banner = `Live Food Nutrition Model • ${d.total_indexed} foods indexed${acc}`;
+          }
+        } catch (_) {}
+      } else {
+        const ql = q.toLowerCase();
+        items = fallbackFoods.filter(f =>
+          (activeMeal === 'all' || f.meal_type.toLowerCase() === activeMeal.toLowerCase()) &&
+          (!ql || [f.food_item, f.category, f.oncology_label].join(' ').toLowerCase().includes(ql))
+        );
+      }
+
+      const grid = document.getElementById('foods-grid');
+      grid.innerHTML = `<div class="status-strip"><span>${esc(banner)}</span><span>Top ${items.length} foods</span></div>` + (items.map(f => `
+        <div class="item-card">
+          <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-teal">${esc(f.oncology_label)}</span>
+            <span class="badge badge-indigo">${esc(f.meal_type)}</span>
+          </div>
+          <div class="item-title">${esc(f.food_item)}</div>
+          <div class="item-meta"><strong>Category:</strong> ${esc(f.category)} • <strong>Calories:</strong> <span class="mono">${Math.round(f.calories || 0)} kcal</span></div>
+          <div class="item-meta"><strong>Protein:</strong> <span class="mono">${Number(f.protein_g || 0).toFixed(1)}g</span> • <strong>Fiber:</strong> <span class="mono">${Number(f.fiber_g || 0).toFixed(1)}g</span> • <strong>Carbs:</strong> <span class="mono">${Number(f.carbs_g || 0).toFixed(1)}g</span></div>
+          <div class="item-meta"><strong>Fat:</strong> <span class="mono">${Number(f.fat_g || 0).toFixed(1)}g</span> • <strong>Sodium:</strong> <span class="mono">${Math.round(f.sodium_mg || 0)} mg</span></div>
+        </div>
+      `).join('') || '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">No matching foods found.</div>');
+    }
+
+    document.getElementById('diet-phase').addEventListener('change', () => { renderMealPlan(); renderFoods(); });
+    document.getElementById('diet-pref').addEventListener('change', renderMealPlan);
+    document.getElementById('food-search').addEventListener('input', () => { clearTimeout(foodTimer); foodTimer = setTimeout(renderFoods, 200); });
+    document.querySelectorAll('.meal-chip').forEach(c => c.addEventListener('click', () => {
+      activeMeal = c.dataset.meal;
+      document.querySelectorAll('.meal-chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active'); renderFoods();
+    }));
+
+    // --- Integrated AI Screening Recommendations (Doctors + Medicines + 4-Meal Diet) ---
+    var screenRecTimer = null;
+    async function renderScreeningRecommendations() {
+      clearTimeout(screenRecTimer);
+      screenRecTimer = setTimeout(async () => {
+        const city = document.getElementById('screen-city-select')?.value || 'Bangalore';
+        const subtypeSel = document.getElementById('screen-subtype')?.value || 'auto';
+        const dietPref = document.getElementById('screen-diet-pref')?.value || 'veg';
+
+        const activeRisk = latestScanMalProb !== null ? latestScanMalProb : latestBiopsyMalProb;
+        const isHighRisk = subtypeSel === 'benign' ? false : (subtypeSel !== 'auto' ? true : activeRisk >= 40);
+        const effSubtype = subtypeSel === 'auto' ? (isHighRisk ? 'hr_pos' : 'benign') : subtypeSel;
+
+        // 1. Update Clinical Triage Banner
+        const banner = document.getElementById('screen-triage-banner');
+        const tBadge = document.getElementById('triage-badge');
+        const tScore = document.getElementById('triage-score');
+        const tGuide = document.getElementById('triage-guidance');
+        banner.className = 'triage-banner ' + (isHighRisk ? 'triage-high' : 'triage-low');
+        tScore.textContent = `AI Risk Score: ${activeRisk.toFixed(1)}%`;
+        if (isHighRisk) {
+          tBadge.className = 'badge badge-rose';
+          tBadge.textContent = 'High Priority • Oncology Consultation Recommended';
+          tGuide.textContent = 'AI flagged elevated malignancy risk. Recommended next steps: book a diagnostic breast oncology consultation, confirm via core-needle biopsy & ER/PR/HER2 receptor testing, and follow an anti-inflammatory high-protein diet.';
+        } else {
+          tBadge.className = 'badge badge-teal';
+          tBadge.textContent = 'Low Risk • Benign / Preventive Profile';
+          tGuide.textContent = 'AI indicates a benign pattern. Recommended next steps: routine annual clinical breast exam & screening, preventive high-fiber antioxidant nutrition, and prompt checkup if any lump or skin change persists.';
+        }
+
+        // 2. Recommended Doctors Based on Location
+        document.getElementById('rec-city-label').textContent = city === 'all' ? 'All Cities' : city;
+        const docSpecQuery = isHighRisk ? 'Oncologist Surgical Oncology' : 'Oncologist Gynecologist';
+        document.getElementById('rec-doc-note').textContent = isHighRisk ? 'Priority: Oncology Specialists' : 'Preventive & Screening Specialists';
+        let recDocs = [];
+        if (apiConnected) {
+          try {
+            const cParam = city === 'all' ? '' : city;
+            const res = await fetch(`${apiBase}/api/doctors?city=${encodeURIComponent(cParam)}&specialty=${encodeURIComponent(docSpecQuery)}&top_k=3`);
+            if (res.ok) {
+              const d = await res.json();
+              recDocs = (d.results || []).map(r => ({
+                name: r.doctor_name, spec: r.specialty, city: r.city || cParam || 'India',
+                hospital: r.hospital || r.location || r.city,
+                exp: (r.experience_years ? `${r.experience_years} yrs exp` : 'Specialist') + (r.match_score ? ` • ${Math.round(r.match_score * 100)}% Match` : ''),
+                detail: r.fees_inr ? `Fee: ₹${r.fees_inr}` : 'Ranked Specialist'
+              }));
+            }
+          } catch (_) {}
+        }
+        if (!recDocs.length || city === 'Tirupati' || city === 'Vellore') {
+          const local = verifiedDoctors.filter(d => city === 'all' || d.city.toLowerCase() === city.toLowerCase());
+          recDocs = [...local.slice(0, 3), ...recDocs].slice(0, 3);
+        }
+        document.getElementById('screen-doctors-grid').innerHTML = recDocs.map(d => {
+          const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${d.name} ${d.hospital} ${d.city}`);
+          return `
+            <div class="item-card">
+              <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                <span class="badge badge-teal">${esc(d.spec)}</span>
+                <span class="badge badge-indigo">${esc(d.city)}</span>
+              </div>
+              <div class="item-title">${esc(d.name)}</div>
+              <div class="item-meta"><strong>Experience:</strong> ${esc(d.exp)}</div>
+              <div class="item-meta"><strong>Hospital:</strong> ${esc(d.hospital)} • ${esc(d.detail)}</div>
+              <div class="item-actions"><a href="${mapsUrl}" target="_blank" rel="noopener" class="btn-soft">View on Maps</a></div>
+            </div>`;
+        }).join('') || '<div class="item-meta">Select a city above to load local specialists.</div>';
+
+        // 3. Problem-Matched Breast Cancer Medicines
+        const medGrid = document.getElementById('screen-meds-grid');
+        if (effSubtype === 'benign') {
+          document.getElementById('rec-med-note').textContent = 'No Oncology Drug Indicated';
+          medGrid.innerHTML = `
+            <div class="item-card" style="grid-column:1/-1;background:var(--surface-soft);">
+              <div class="item-title">Benign / Preventive Finding — No Chemotherapy or Hormone Drugs Required</div>
+              <div class="item-meta">For benign findings (such as simple cysts or fibroadenomas), oncology medications are not indicated. Maintain routine imaging follow-up as advised by your doctor, avoid unprescribed hormone supplements, and focus on the preventive diet below. Switch the dropdown above to <strong>HR+</strong>, <strong>HER2+</strong>, or <strong>Triple-Negative</strong> to preview subtype-specific oncology medicine references.</div>
+            </div>`;
+        } else {
+          const subMap = {
+            hr_pos: { cat: 'Hormone Therapy', q: 'Tamoxifen Letrozole', label: 'HR+ (ER/PR+) Endocrine Options' },
+            her2_pos: { cat: 'Targeted Therapy', q: 'Trastuzumab Lapatinib', label: 'HER2+ Targeted Therapy Options' },
+            tnbc: { cat: 'Chemotherapy', q: 'Paclitaxel Carboplatin Doxorubicin', label: 'Chemotherapy Protocol Reference' },
+            supportive: { cat: 'Supportive Care', q: 'Ondansetron Filgrastim', label: 'Supportive Oncology Care' }
+          };
+          const cfg = subMap[effSubtype] || subMap.hr_pos;
+          document.getElementById('rec-med-note').textContent = cfg.label;
+          let recMeds = [];
+          if (apiConnected) {
+            try {
+              const res = await fetch(`${apiBase}/api/medicines?q=${encodeURIComponent(cfg.q)}&category=${encodeURIComponent(cfg.cat)}&top_k=3`);
+              if (res.ok) { const d = await res.json(); recMeds = d.results || []; }
+            } catch (_) {}
+          }
+          if (!recMeds.length) recMeds = fallbackMeds.filter(m => m.therapy_category.toLowerCase().includes(cfg.cat.toLowerCase())).slice(0, 3);
+          medGrid.innerHTML = recMeds.map(m => `
+            <div class="item-card">
+              <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                <span class="badge badge-sky">${esc(m.therapy_category || cfg.cat)}</span>
+                ${m.price_inr ? `<span class="badge badge-teal mono">₹${Number(m.price_inr).toFixed(2)}</span>` : ''}
+              </div>
+              <div class="item-title">${esc(m.name)}</div>
+              ${m.composition ? `<div class="item-meta"><strong>Salt:</strong> ${esc(m.composition)}</div>` : ''}
+              ${m.substitutes ? `<div class="item-meta"><strong>Substitutes:</strong> ${esc(String(m.substitutes).slice(0, 90))}</div>` : ''}
+              <div class="item-meta" style="font-size:11.5px;">Oncologist prescription required after receptor confirmation.</div>
+            </div>`).join('');
+        }
+
+        // 4. Daily Diet Plan (Breakfast, Lunch, Snacks, Dinner) + Live Dataset Foods
+        const dietPhaseKey = isHighRisk ? (effSubtype === 'tnbc' || effSubtype === 'supportive' ? 'chemo' : 'surgery') : 'hormone';
+        document.getElementById('rec-diet-note').textContent = isHighRisk ? 'Active Oncology Recovery Diet' : 'Preventive Anti-Inflammatory Diet';
+        const baseMeals = mealPlans[dietPhaseKey][dietPref];
+        const mealSlots = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
+        let liveSlotFoods = {};
+        if (apiConnected) {
+          await Promise.all(mealSlots.map(async slot => {
+            try {
+              const r = await fetch(`${apiBase}/api/foods?phase=${encodeURIComponent(dietPhaseKey)}&meal=${encodeURIComponent(slot)}&top_k=2`);
+              if (r.ok) { const d = await r.json(); liveSlotFoods[slot] = d.results || []; }
+            } catch (_) {}
+          }));
+        }
+        document.getElementById('screen-diet-grid').innerHTML = baseMeals.map((m, idx) => {
+          const slotKey = mealSlots[idx];
+          const extra = (liveSlotFoods[slotKey] || []).map(f => `${f.food_item} (${Math.round(f.calories)} kcal, ${Number(f.protein_g).toFixed(0)}g protein)`).join(' • ');
+          return `
+            <div class="item-card" style="background:var(--surface-soft);">
+              <span class="badge badge-teal" style="width:fit-content;">${esc(m.slot)}</span>
+              <div class="item-meta" style="color:var(--text-main);margin-top:4px;">${esc(m.desc)}</div>
+              ${extra ? `<div class="item-meta" style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);"><strong>Dataset Picks:</strong> ${esc(extra)}</div>` : ''}
+            </div>`;
+        }).join('');
+      }, 120);
+    }
+
+    document.getElementById('screen-city-select')?.addEventListener('change', renderScreeningRecommendations);
+    document.getElementById('screen-subtype')?.addEventListener('change', renderScreeningRecommendations);
+    document.getElementById('screen-diet-pref')?.addEventListener('change', renderScreeningRecommendations);
+    document.getElementById('print-screening-btn')?.addEventListener('click', () => window.print());
+    document.getElementById('log-biopsy-btn')?.addEventListener('click', () => {
+      const pred = latestBiopsyMalProb >= 40 ? 'Malignant' : 'Benign';
+      addScreeningLog('WDBC Biopsy', `Radius ${document.getElementById('s-radius').value}, Area ${document.getElementById('s-area').value}`, pred, latestBiopsyMalProb);
+      renderScreeningRecommendations();
+      showToast(`Logged Biopsy (${pred}) & updated recommendations`);
+    });
+    document.getElementById('clear-log-btn')?.addEventListener('click', () => {
+      sessionLogs = [];
+      document.getElementById('screen-log-body').innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:16px;">Log cleared.</td></tr>';
+    });
+    document.getElementById('export-log-btn')?.addEventListener('click', () => {
+      if (!sessionLogs.length) { showToast('No evaluations to export yet'); return; }
+      const csv = 'Time,Modality,Source,Prediction,MalignancyProb,City\n' + sessionLogs.map(r => `"${r.time}","${r.modality}","${r.source}","${r.prediction}","${r.prob}","${r.city}"`).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'breascan_screening_log.csv'; document.body.appendChild(a); a.click(); a.remove();
+      showToast('Exported breascan_screening_log.csv');
+    });
+
+    // --- Auto-Connect to Live FastAPI Backend ---
+    async function connectBackend() {
+      const urls = [];
+      if (window.location.protocol.startsWith('http')) urls.push(window.location.origin);
+      if (!urls.includes('http://127.0.0.1:8000')) urls.push('http://127.0.0.1:8000');
+
+      for (const base of urls) {
+        try {
+          const res = await fetch(base + '/api/status', { signal: AbortSignal.timeout(2500) });
+          if (!res.ok) continue;
+          const d = await res.json();
+          if (d.status !== 'online') continue;
+          apiConnected = true; apiBase = base;
+          apiCities = d.cities || []; apiDocCount = d.doctors_indexed || 0;
+          apiMedCount = d.medicines_indexed || 0; apiFoodCount = d.foods_indexed || 0;
+
+          document.getElementById('live-api-pill').innerHTML = `<span class="pulse-dot"></span>Live AI • ${apiDocCount.toLocaleString()} Doctors • ${apiMedCount.toLocaleString()} BC Meds • ${apiFoodCount} Foods`;
+          document.getElementById('hero-cities-val').textContent = (apiCities.length || 10) + ' Cities';
+          document.getElementById('hero-cities-sub').textContent = `${apiDocCount.toLocaleString()} Doctors • ${apiMedCount.toLocaleString()} Meds`;
+          if (d.food_model_accuracy) {
+            const pct = (d.food_model_accuracy * 100).toFixed(1) + '%';
+            document.getElementById('kpi-food-acc').textContent = pct;
+            document.getElementById('food-acc-badge').textContent = `Food Ensemble: ${pct} Acc • ${apiFoodCount} Foods`;
+          }
+          populateCities(); renderDoctors(); renderMedicines(); renderFoods(); renderScreeningRecommendations();
+          showToast('Connected to Live BreaScan AI Backend');
+          return;
+        } catch (_) {}
+      }
+    }
+
+    populateCities(); renderDoctors(); renderMedicines(); renderMealPlan(); renderFoods(); renderScreeningRecommendations();
+    window.addEventListener('load', () => { drawChart('bar'); connectBackend(); });
+    drawChart('bar');
+  </script>
+</body>
+</html>

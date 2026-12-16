@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+node_modules/
+data/
+models/*.pt
+models/*.joblib
+*.zip
+*.tar

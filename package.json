@@ -1,0 +1,12 @@
+{
+  "name": "breascan-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BreaScan AI - Breast Cancer Detection & Intelligent Patient Support Platform (Mohan Babu University, Batch-10)",
+  "scripts": {
+    "live": ".\\.venv\\Scripts\\python.exe -m uvicorn api_server:app --reload --port 8000",
+    "train": ".\\.venv\\Scripts\\python.exe train_support_models.py",
+    "train:tabular": ".\\.venv\\Scripts\\python.exe train_tabular.py",
+    "git": "git add . && (git commit -m \"Update BreaScan AI\" || echo No new changes to commit) && git push -u origin main"
+  }
+}
